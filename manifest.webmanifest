@@ -1,0 +1,15 @@
+{
+  "name": "Reflexive Rush",
+  "short_name": "Reflexive Rush",
+  "description": "Drill Italian reflexive verbs — svegliarsi, alzarsi, divertirsi — present & past, until they're automatic.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#16100d",
+  "theme_color": "#16100d",
+  "icons": [
+    { "src": "icon-180.png", "sizes": "180x180", "type": "image/png", "purpose": "any" },
+    { "src": "icon-512.png", "sizes": "512x512", "type": "image/png", "purpose": "any" }
+  ]
+}

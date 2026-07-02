@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+<title>Reflexive Rush</title>
+<meta name="theme-color" content="#16100d" />
+<!-- PWA / iPhone home-screen app -->
+<link rel="manifest" href="manifest.webmanifest" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+<meta name="apple-mobile-web-app-title" content="Reflexive Rush" />
+<link rel="apple-touch-icon" href="icon-180.png" />
+<style>
+  /* ─────────────────────────────────────────────────────────────
+     Reflexive Rush · design system
+     espresso dark · crema type · caramel accent
+     Bodoni 72 speaks Italian; the system face runs the interface.
+     Correct = verde, wrong = rosso — the tricolore does the talking.
+     Signature: split-flap tiles (Solari board, an Italian invention).
+     ───────────────────────────────────────────────────────────── */
+  :root{
+    --espresso:#16100d; --tazza:#241a15; --tazza2:#2b1f18;
+    --crema:#efe3d0; --muted:#9b8a77; --caramello:#e0a458;
+    --verde:#3f9e63; --verde-l:#8fd0a4; --rosso:#c8442e; --rosso-l:#e8907c;
+    --hairline:rgba(239,227,208,.14); --hairline-2:rgba(239,227,208,.08);
+    --display:"Bodoni 72","Bodoni 72 Oldstyle",Didot,Georgia,serif;
+    --ui:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,system-ui,sans-serif;
+    --round:ui-rounded,-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent}
+  html,body{margin:0; height:100%}
+  body{
+    font:16px/1.45 var(--ui); color:var(--crema);
+    background:radial-gradient(130% 55% at 50% -8%, #2a1d14 0%, var(--espresso) 62%) fixed var(--espresso);
+    -webkit-user-select:none; user-select:none;
+    padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left);
+    overflow-x:hidden;
+  }
+  button{touch-action:manipulation; font-family:var(--ui)}
+  button:focus-visible{outline:2px solid var(--caramello); outline-offset:2px}
+  .screen{display:none; min-height:100dvh; flex-direction:column; align-items:center; padding:26px 20px 30px; max-width:520px; margin:0 auto}
+  .screen.on{display:flex}
+
+  /* ───────── HOME ───────── */
+  .logo{width:84px; height:84px; margin:20px auto 20px; display:block; border-radius:20px;
+    box-shadow:0 14px 34px rgba(0,0,0,.5), 0 0 0 1px var(--hairline-2)}
+  .wordmark{font-family:var(--display); font-style:italic; font-weight:400; color:var(--crema);
+    font-size:52px; line-height:.95; text-align:center; margin:0; letter-spacing:.01em}
+  .wordmark em{font-style:italic; color:var(--caramello)}
+  .verbs{font-family:var(--display); font-style:italic; font-size:19px; color:var(--muted);
+    text-align:center; margin:14px 0 0}
+  .verbs i{color:var(--crema); font-style:italic}
+  .tagline{font-size:13px; color:var(--muted); text-align:center; margin:6px 0 26px; font-weight:500}
+
+  .bests{display:flex; width:100%; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); margin-bottom:26px}
+  .best{flex:1; text-align:center; padding:14px 6px}
+  .best+.best{border-left:1px solid var(--hairline)}
+  .best .n{font-family:var(--round); font-size:30px; font-weight:800; display:block; line-height:1; color:var(--crema); font-variant-numeric:tabular-nums}
+  .best .l{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.14em; margin-top:6px; font-weight:600; display:block}
+
+  .modes{display:grid; grid-template-columns:1fr 1fr; gap:10px; width:100%}
+  .mode{border:1px solid var(--hairline); border-radius:16px; padding:16px 16px 14px; font:inherit; color:var(--crema);
+    cursor:pointer; text-align:left; background:var(--tazza); transition:transform .08s}
+  .mode:active{transform:scale(.975)}
+  .mode .t{font-weight:700; font-size:16.5px; display:block}
+  .mode .s{display:block; font-weight:500; font-size:11.5px; color:var(--muted); margin-top:4px}
+  .mode.full{grid-column:1/-1; background:var(--crema); border-color:var(--crema); color:var(--espresso); padding:18px 18px 16px}
+  .mode.full .t{font-size:18px}
+  .mode.full .s{color:#7a6a55}
+  .mode.mix{grid-column:1/-1}
+  .mode .t .dot{color:var(--caramello)}
+
+  .how{margin-top:26px; width:100%; color:var(--muted); font-size:13.5px}
+  .how summary{cursor:pointer; font-weight:600; color:var(--crema); padding:10px 0; font-size:14px; list-style:none}
+  .how summary::before{content:"— "; color:var(--caramello)}
+  .how ul{margin:6px 0 0; padding-left:18px; line-height:1.7}
+  .how b{color:var(--crema); font-weight:600} .how i{font-family:var(--display); font-size:15px}
+
+  /* ───────── GAME ───────── */
+  .topbar{display:flex; align-items:center; gap:10px; width:100%; margin-bottom:14px}
+  .iconbtn{background:transparent; border:1px solid var(--hairline); color:var(--muted); width:36px; height:36px;
+    border-radius:50%; font-size:15px; cursor:pointer; flex:0 0 auto; line-height:1}
+  .lvpill{color:var(--muted); font-weight:600; font-size:11px; letter-spacing:.14em; text-transform:uppercase;
+    padding:8px 0}
+  .stat{margin-left:auto; text-align:right}
+  .stat .sc{font-family:var(--round); font-size:24px; font-weight:800; line-height:1; color:var(--crema); font-variant-numeric:tabular-nums}
+  .stat .st{font-size:11px; color:var(--caramello); font-weight:600; letter-spacing:.05em; margin-top:2px}
+  .pbar{width:100%; height:2px; background:var(--hairline-2); border-radius:99px; overflow:hidden; margin-bottom:22px}
+  .pbar>i{display:block; height:100%; width:0; background:var(--caramello); border-radius:99px; transition:width .35s ease}
+
+  .qcard{background:var(--tazza); border:1px solid var(--hairline-2); border-radius:20px; padding:22px 20px 18px; width:100%;
+    box-shadow:0 18px 40px rgba(0,0,0,.35); margin-bottom:18px}
+  .qbadges{display:flex; gap:10px; margin-bottom:14px; align-items:baseline}
+  .bdg{font-size:10.5px; font-weight:700; text-transform:uppercase; letter-spacing:.16em; color:var(--muted)}
+  .bdg.past{color:var(--caramello)}
+  .bdg.verb{font-family:var(--display); font-style:italic; font-size:16px; color:var(--crema);
+    text-transform:none; letter-spacing:0; font-weight:400; margin-left:auto}
+  .prompt{font-size:24px; font-weight:700; color:var(--crema); line-height:1.3; margin:2px 0 4px; letter-spacing:-.01em}
+  .hintline{font-size:12.5px; color:var(--muted); font-weight:500; margin-top:8px}
+  .hintline b{color:var(--caramello); font-weight:600}
+
+  /* the writing line — answers are composed ON a line, like handwriting */
+  .slots{min-height:66px; display:flex; flex-wrap:wrap; gap:8px; align-items:flex-end; padding:10px 2px 12px;
+    border-bottom:1px solid rgba(239,227,208,.3); margin-top:14px; position:relative}
+  .slots.empty::before{content:"tap the tiles below to build the answer"; color:var(--muted);
+    font-size:13px; font-style:italic; position:absolute; bottom:14px; left:2px}
+  .slots.shake{animation:shake .4s}
+  @keyframes shake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+
+  /* split-flap tiles (Solari board) */
+  .chip{position:relative; border:1px solid rgba(239,227,208,.1); border-bottom:3px solid #0d0806; border-radius:10px;
+    background:linear-gradient(#2f2219 49.6%, #241a15 50.4%);
+    color:var(--crema); padding:13px 16px; font:inherit; font-weight:600; font-size:19px; cursor:pointer;
+    box-shadow:0 3px 10px rgba(0,0,0,.35); transition:transform .07s, opacity .15s}
+  .chip:active{transform:translateY(2px); border-bottom-width:1px}
+  .chip.used{opacity:0; pointer-events:none; transform:scale(.6)}
+  .chip.inslot{background:linear-gradient(#f6ecdc 49.6%, #e9dcc5 50.4%); color:var(--espresso);
+    border-color:rgba(0,0,0,.08); border-bottom:3px solid #b9a684; box-shadow:0 4px 10px rgba(0,0,0,.4)}
+  .chip.flap{animation:flapIn .28s cubic-bezier(.3,1.4,.6,1)}
+  @keyframes flapIn{0%{transform:perspective(400px) rotateX(-85deg); opacity:.2}100%{transform:perspective(400px) rotateX(0); opacity:1}}
+
+  .bank{display:flex; flex-wrap:wrap; gap:10px; width:100%; justify-content:center; margin-bottom:18px}
+
+  .checkbtn{width:100%; border:0; border-radius:14px; padding:16px; font:inherit; font-weight:700; font-size:16px;
+    letter-spacing:.12em; text-transform:uppercase; color:var(--muted); background:var(--tazza);
+    border:1px solid var(--hairline-2); cursor:pointer; transition:all .15s}
+  .checkbtn.ready{background:var(--crema); border-color:var(--crema); color:var(--espresso)}
+  .checkbtn.ready:active{transform:translateY(2px)}
+
+  /* feedback sheet */
+  .fb{position:fixed; left:0; right:0; bottom:0; background:var(--tazza2); border-radius:24px 24px 0 0;
+    padding:22px 22px calc(22px + env(safe-area-inset-bottom));
+    box-shadow:0 -14px 44px rgba(0,0,0,.5); transform:translateY(110%);
+    transition:transform .3s cubic-bezier(.2,.9,.3,1.15); z-index:20; max-width:520px; margin:0 auto}
+  .fb.on{transform:translateY(0)}
+  .fb::before{content:""; position:absolute; top:0; left:0; right:0; height:3px; border-radius:99px}
+  .fb.good::before{background:var(--verde)} .fb.bad::before{background:var(--rosso)}
+  .fb .h{font-family:var(--display); font-style:italic; font-size:27px; display:flex; align-items:baseline; gap:10px; margin-bottom:8px}
+  .fb.good .h{color:var(--verde-l)} .fb.bad .h{color:var(--rosso-l)}
+  .fb .plus{margin-left:auto; font-family:var(--round); font-style:normal; font-size:19px; font-weight:800; color:var(--caramello)}
+  .fb .ans{font-family:var(--display); font-size:30px; color:var(--crema); margin:6px 0 3px; line-height:1.2}
+  .fb .ans .sp{cursor:pointer}
+  .fb .ans .spk{font-size:17px; margin-right:8px; opacity:.8}
+  .fb .en{font-size:13.5px; color:var(--muted); font-weight:500}
+  .fb .next{width:100%; margin-top:18px; border:0; border-radius:14px; padding:15px; font:inherit; font-weight:700;
+    font-size:15px; letter-spacing:.1em; text-transform:uppercase; color:var(--espresso); background:var(--crema); cursor:pointer}
+
+  /* ───────── RESULTS ───────── */
+  .rwrap{width:100%; margin-top:36px; text-align:center}
+  .rkicker{font-size:11px; letter-spacing:.22em; text-transform:uppercase; color:var(--caramello); font-weight:700}
+  .rtitle{font-family:var(--display); font-style:italic; font-size:40px; color:var(--crema); margin:10px 0 0; line-height:1.05}
+  .rtitle-en{font-size:13px; color:var(--muted); margin-top:6px; font-weight:500}
+  .rscore{font-family:var(--display); font-size:96px; color:var(--crema); line-height:1; margin:30px 0 4px; font-variant-numeric:tabular-nums}
+  .rscore-l{font-size:10.5px; color:var(--muted); text-transform:uppercase; letter-spacing:.2em; font-weight:600}
+  .rrow{display:flex; width:100%; border-top:1px solid var(--hairline); border-bottom:1px solid var(--hairline); margin:30px 0 6px}
+  .rrow>div{flex:1; padding:14px 4px}
+  .rrow>div+div{border-left:1px solid var(--hairline)}
+  .rrow .n{font-family:var(--round); font-size:24px; font-weight:800; color:var(--crema); font-variant-numeric:tabular-nums}
+  .rrow .l{font-size:10px; color:var(--muted); font-weight:600; text-transform:uppercase; letter-spacing:.14em; margin-top:4px}
+  .newbest{color:var(--caramello); font-weight:700; margin-top:14px; font-size:14.5px}
+  .rbtns{display:flex; flex-direction:column; gap:10px; width:100%; margin-top:26px}
+  .rbtns button{border:0; border-radius:14px; padding:16px; font:inherit; font-weight:700; font-size:15px;
+    letter-spacing:.1em; text-transform:uppercase; cursor:pointer}
+  .rbtns .again{background:var(--crema); color:var(--espresso)}
+  .rbtns .home{background:transparent; color:var(--muted); border:1px solid var(--hairline)}
+
+  /* confetti + toast */
+  .pop{position:fixed; font-size:20px; pointer-events:none; z-index:40; animation:rise 1s ease-out forwards}
+  @keyframes rise{0%{opacity:1; transform:translateY(0) scale(.6)}100%{opacity:0; transform:translateY(-110px) scale(1.25)}}
+  .toast{position:fixed; top:calc(14px + env(safe-area-inset-top)); left:50%; transform:translateX(-50%);
+    background:var(--crema); color:var(--espresso); padding:9px 20px; border-radius:99px; font-weight:700;
+    font-size:12px; letter-spacing:.14em; text-transform:uppercase; z-index:50; opacity:0; transition:opacity .2s}
+  .toast.on{opacity:1}
+
+  @media (prefers-reduced-motion: reduce){
+    *{animation:none !important; transition:none !important}
+  }
+</style>
+</head>
+<body>
+
+<!-- ============ HOME ============ -->
+<section id="home" class="screen on">
+  <img src="icon-180.png" class="logo" alt="Reflexive Rush">
+  <h1 class="wordmark">Reflexive<br><em>Rush</em></h1>
+  <div class="verbs">svegliarsi · alzarsi · divertirsi</div>
+  <div class="tagline">Drill the reflexive verbs until they're automatic.</div>
+
+  <div class="bests">
+    <div class="best"><span class="n" id="bestScore">0</span><span class="l">Miglior punteggio</span></div>
+    <div class="best"><span class="n" id="bestStreak">0</span><span class="l">Miglior serie</span></div>
+  </div>
+
+  <div class="modes">
+    <button class="mode full" data-mode="all"><span class="t">Percorso completo</span><span class="s">Presente → Passato → Misto · the full run</span></button>
+    <button class="mode" data-mode="pres"><span class="t"><span class="dot">●</span> Presente</span><span class="s">mi sveglio…</span></button>
+    <button class="mode" data-mode="past"><span class="t"><span class="dot">◀</span> Passato</span><span class="s">mi sono svegliato…</span></button>
+    <button class="mode mix" data-mode="mixed"><span class="t">Misto</span><span class="s">present + past, shuffled — the boss round</span></button>
+  </div>
+
+  <details class="how">
+    <summary>Come si gioca · how to play</summary>
+    <ul>
+      <li><b>Tap the tiles</b> to build the correct form, then hit <b>Verifica</b>. Tap a placed tile to send it back.</li>
+      <li>✅ = points + a <b>streak bonus</b> — the longer your <i>serie</i>, the more each answer is worth.</li>
+      <li>The reflexive past always uses <b>essere</b>, and the ending <b>agrees</b> — the <i>ha / hanno</i> tiles are traps!</li>
+      <li>Agreement: <b>I / you / we / you-all = masculine</b> here; names (Maria) and "the kids" tell you the rest.</li>
+      <li>Miss one and it returns later in the round. Grind till it's easy. 💪</li>
+    </ul>
+  </details>
+</section>
+
+<!-- ============ GAME ============ -->
+<section id="game" class="screen">
+  <div class="topbar">
+    <button class="iconbtn" id="quitBtn" title="Home">✕</button>
+    <span class="lvpill" id="lvPill">Livello 1</span>
+    <button class="iconbtn" id="sndBtn" title="Sound">🔊</button>
+    <div class="stat"><div class="sc" id="score">0</div><div class="st" id="streakTxt">serie 0</div></div>
+  </div>
+  <div class="pbar"><i id="pbar"></i></div>
+
+  <div class="qcard">
+    <div class="qbadges" id="qbadges"></div>
+    <div class="prompt" id="prompt">—</div>
+    <div class="hintline" id="hintline"></div>
+    <div class="slots empty" id="slots"></div>
+  </div>
+
+  <div class="bank" id="bank"></div>
+  <button class="checkbtn" id="checkBtn">Verifica</button>
+</section>
+
+<!-- ============ RESULTS ============ -->
+<section id="results" class="screen">
+  <div class="rwrap">
+    <div class="rkicker" id="rKicker">Percorso completo</div>
+    <h2 class="rtitle" id="rTitle">Ottimo lavoro!</h2>
+    <div class="rtitle-en" id="rTitleEn">Great work.</div>
+    <div class="rscore" id="rScore">0</div>
+    <div class="rscore-l">Punteggio finale</div>
+    <div class="rrow">
+      <div><div class="n" id="rAcc">0%</div><div class="l">Precisione</div></div>
+      <div><div class="n" id="rStreak">0</div><div class="l">Miglior serie</div></div>
+      <div><div class="n" id="rCorrect">0</div><div class="l">Esatte</div></div>
+    </div>
+    <div class="newbest" id="rNewBest" style="display:none">— Nuovo record personale —</div>
+    <div class="rbtns">
+      <button class="again" id="againBtn">Gioca ancora</button>
+      <button class="home" id="homeBtn">Home</button>
+    </div>
+  </div>
+</section>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  "use strict";
+  var $ = function(id){ return document.getElementById(id); };
+  var REDUCED = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+  // ---------- data ----------
+  var PRON = ['mi','ti','si','ci','vi','si'];
+  var AUX  = ['sono','sei','è','siamo','siete','sono'];
+  var VERBS = {
+    svegliarsi:{ enInf:'wake up', en3:'wakes up', enPast:'woke up',
+      pres:['sveglio','svegli','sveglia','svegliamo','svegliate','svegliano'], part:'svegliat' },
+    alzarsi:{ enInf:'get up', en3:'gets up', enPast:'got up',
+      pres:['alzo','alzi','alza','alziamo','alzate','alzano'], part:'alzat' },
+    divertirsi:{ enInf:'have fun', en3:'has fun', enPast:'had fun',
+      pres:['diverto','diverti','diverte','divertiamo','divertite','divertono'], part:'divertit' }
+  };
+  var VKEYS = Object.keys(VERBS);
+  var SUBJ = [
+    {p:0,g:'m',en:'I',third:false},
+    {p:1,g:'m',en:'you',third:false},
+    {p:2,g:'m',en:'Marco',third:true},
+    {p:2,g:'f',en:'Maria',third:true},
+    {p:3,g:'m',en:'we',third:false},
+    {p:4,g:'m',en:'you all',third:false},
+    {p:5,g:'m',en:'the kids',third:false},
+    {p:5,g:'f',en:'Anna and Maria',third:false}
+  ];
+  function ending(s){ return s.p<3 ? (s.g==='m'?'o':'a') : (s.g==='m'?'i':'e'); }
+  function cap(t){ return t.charAt(0).toUpperCase()+t.slice(1); }
+  function rnd(n){ return Math.floor(Math.random()*n); }
+  function pick(a){ return a[rnd(a.length)]; }
+  function shuffle(a){ for(var i=a.length-1;i>0;i--){ var j=rnd(i+1); var t=a[i]; a[i]=a[j]; a[j]=t; } return a; }
+
+  function correctTokens(q){
+    var v=VERBS[q.vk];
+    if(q.tense==='pres') return [PRON[q.s.p], v.pres[q.s.p]];
+    return [PRON[q.s.p], AUX[q.s.p], v.part+ending(q.s)];
+  }
+  function enSentence(q){
+    var v=VERBS[q.vk];
+    if(q.tense==='pres') return cap(q.s.en)+' '+(q.s.third? v.en3 : v.enInf)+'.';
+    return cap(q.s.en)+' '+v.enPast+'.';
+  }
+  function bankFor(q){
+    var correct=correctTokens(q);
+    var set={}; var chips=[];
+    correct.forEach(function(t){ if(!set[t]){ set[t]=1; chips.push(t); } });
+    var pool=[];
+    if(q.tense==='pres'){
+      ['mi','ti','si','ci','vi'].forEach(function(p){ pool.push(p); });
+      VKEYS.forEach(function(k){ VERBS[k].pres.forEach(function(f){ pool.push(f); }); });
+    } else {
+      ['mi','ti','si','ci','vi'].forEach(function(p){ pool.push(p); });
+      pool.push('ha','hanno','sono','sei','è','siamo','siete');   // avere trap + other essere forms
+      var base=VERBS[q.vk].part;
+      ['o','a','i','e'].forEach(function(e){ pool.push(base+e); });  // agreement traps
+    }
+    shuffle(pool);
+    var want = q.tense==='pres' ? 6 : 8;
+    for(var i=0;i<pool.length && chips.length<want;i++){
+      var t=pool[i]; if(!set[t]){ set[t]=1; chips.push(t); }
+    }
+    return shuffle(chips);
+  }
+
+  // ---------- build a run ----------
+  function makeQ(tense){ return { vk:pick(VKEYS), s:pick(SUBJ), tense: tense==='mixed' ? (Math.random()<.5?'pres':'past') : tense }; }
+  function levelQs(tense,n){ var a=[]; for(var i=0;i<n;i++) a.push(makeQ(tense)); return a; }
+  function buildRun(mode){
+    if(mode==='all') return [
+      {name:'Livello 1 · Presente', qs:levelQs('pres',7)},
+      {name:'Livello 2 · Passato',  qs:levelQs('past',7)},
+      {name:'Livello 3 · Misto',    qs:levelQs('mixed',8)}
+    ];
+    if(mode==='pres')  return [{name:'Presente', qs:levelQs('pres',10)}];
+    if(mode==='past')  return [{name:'Passato',  qs:levelQs('past',10)}];
+    return [{name:'Misto', qs:levelQs('mixed',12)}];
+  }
+
+  // ---------- state ----------
+  var run, li, qi, cur, correct, slots, score, streak, bestStreakRun, nCorrect, nTotal, levelTotal, soundOn=true, lastMode='all';
+
+  function show(id){ ['home','game','results'].forEach(function(s){ $(s).classList.toggle('on', s===id); }); window.scrollTo(0,0); }
+
+  function startRun(mode){
+    lastMode=mode;
+    run=buildRun(mode); li=0; qi=0; score=0; streak=0; bestStreakRun=0; nCorrect=0; nTotal=0;
+    $('score').textContent='0'; setStreak(0);
+    show('game'); loadLevel();
+  }
+  function loadLevel(){
+    var L=run[li]; levelTotal=L.qs.length; qi=0;
+    $('lvPill').textContent = run.length>1 ? ('Livello '+(li+1)+' / '+run.length) : L.name;
+    toast(L.name, 1100);
+    nextQ();
+  }
+  function nextQ(){
+    var L=run[li];
+    if(qi>=L.qs.length){
+      if(li<run.length-1){ li++; popLevelUp(); setTimeout(loadLevel, 850); return; }
+      return finish();
+    }
+    cur=L.qs[qi]; correct=correctTokens(cur); slots=[];
+    $('qbadges').innerHTML =
+      '<span class="bdg '+(cur.tense==='pres'?'now':'past')+'">'+(cur.tense==='pres'?'● Presente':'◀ Passato')+'</span>'+
+      '<span class="bdg verb">'+cur.vk+'</span>';
+    $('prompt').textContent = enSentence(cur);
+    $('hintline').innerHTML = cur.tense==='pres'
+      ? 'pronoun + verb'
+      : 'pronoun + <b>essere</b> + participle — agree with the subject!';
+    renderBank(); renderSlots(false); updateProgress();
+  }
+  function renderBank(){
+    var chips=bankFor(cur); var b=$('bank'); b.innerHTML='';
+    chips.forEach(function(t){
+      var el=document.createElement('button'); el.className='chip'; el.textContent=t; el.dataset.tok=t;
+      el.addEventListener('click', function(){ addTok(t, el); });
+      b.appendChild(el);
+    });
+  }
+  function renderSlots(animateLast){
+    var s=$('slots'); s.innerHTML=''; s.classList.toggle('empty', slots.length===0);
+    slots.forEach(function(o,i){
+      var el=document.createElement('button'); el.className='chip inslot'; el.textContent=o.tok;
+      if(animateLast && i===slots.length-1 && !REDUCED) el.classList.add('flap');
+      el.addEventListener('click', function(){ removeTok(i); });
+      s.appendChild(el);
+    });
+    $('checkBtn').classList.toggle('ready', slots.length>0);
+  }
+  function addTok(t, el){
+    if(el.classList.contains('used')) return;
+    el.classList.add('used');
+    slots.push({tok:t, el:el});
+    renderSlots(true);
+  }
+  function removeTok(i){
+    var o=slots[i]; if(o.el) o.el.classList.remove('used');
+    slots.splice(i,1); renderSlots(false);
+  }
+  function updateProgress(){
+    var pct = levelTotal? Math.min(100, Math.round(qi/levelTotal*100)):0;
+    $('pbar').style.width = pct+'%';
+  }
+
+  function check(){
+    if(slots.length===0) return;
+    var given = slots.map(function(o){ return o.tok; });
+    var ok = given.length===correct.length && given.every(function(t,i){ return t===correct[i]; });
+    nTotal++;
+    if(ok){
+      nCorrect++;
+      var gain = 20 + Math.min(streak,6)*5;
+      score += gain; streak++; if(streak>bestStreakRun) bestStreakRun=streak;
+      $('score').textContent=score; setStreak(streak);
+      confetti(streak>=3? 10 : 5);
+      feedback(true, gain);
+    } else {
+      streak=0; setStreak(0);
+      var sl=$('slots'); sl.classList.add('shake'); setTimeout(function(){ sl.classList.remove('shake'); }, 420);
+      // requeue this exact question later in the level
+      run[li].qs.push(cur);
+      feedback(false, 0);
+    }
+    speakCorrect();
+  }
+  function setStreak(n){
+    $('streakTxt').textContent = n>0 ? ('serie '+n+' 🔥') : 'serie 0';
+  }
+
+  function feedback(good, gain){
+    var ans = correct.join(' ');
+    var fb=$('fb');
+    fb.className='fb '+(good?'good':'bad')+' on';
+    fb.querySelector('.h').innerHTML = (good? pick(['Esatto!','Perfetto!','Bravo!','Ottimo!','Grande!']) : 'Non proprio…')
+      + (good?'<span class="plus">+'+gain+'</span>':'');
+    fb.querySelector('.ans').innerHTML = '<span class="sp" id="spBtn"><span class="spk">🔊</span>'+ans+'</span>';
+    fb.querySelector('.en').textContent = enSentence(cur);
+    $('spBtn').addEventListener('click', speakCorrect);
+  }
+  function closeFb(){ $('fb').classList.remove('on'); }
+
+  // TTS
+  var itVoice=null;
+  function loadVoices(){ try{ var vs=speechSynthesis.getVoices(); itVoice=vs.filter(function(v){return /^it/i.test(v.lang);})[0]||null; }catch(e){} }
+  if(window.speechSynthesis){ loadVoices(); speechSynthesis.onvoiceschanged=loadVoices; }
+  function speakCorrect(){
+    if(!soundOn || !window.speechSynthesis) return;
+    try{ speechSynthesis.cancel(); var u=new SpeechSynthesisUtterance(correct.join(' ')); u.lang='it-IT'; u.rate=.85; if(itVoice)u.voice=itVoice; speechSynthesis.speak(u); }catch(e){}
+  }
+
+  function popLevelUp(){ toast('Livello superato ⚡', 900); confetti(16); }
+
+  function finish(){
+    var acc = nTotal? Math.round(nCorrect/nTotal*100):0;
+    $('rKicker').textContent = run.length>1 ? 'Percorso completo' : run[0].name;
+    $('rAcc').textContent=acc+'%';
+    $('rStreak').textContent=bestStreakRun;
+    $('rCorrect').textContent=nCorrect;
+    $('rTitle').textContent = acc>=90?'Padroneggiato!' : acc>=70?'Ottimo lavoro!' : 'Continua così!';
+    $('rTitleEn').textContent = acc>=90?'Mastered.' : acc>=70?'Great work.' : 'Keep grinding — it’s working.';
+    countUp($('rScore'), score);
+    // bests
+    var bs=+(localStorage.getItem('rr-best-score')||0), bk=+(localStorage.getItem('rr-best-streak')||0);
+    var nb=false;
+    if(score>bs){ localStorage.setItem('rr-best-score',score); nb=true; }
+    if(bestStreakRun>bk){ localStorage.setItem('rr-best-streak',bestStreakRun); nb=true; }
+    $('rNewBest').style.display = nb?'block':'none';
+    show('results');
+  }
+  function countUp(el, target){
+    if(REDUCED || target===0){ el.textContent=target; return; }
+    var t0=null, dur=800;
+    function step(ts){ if(!t0)t0=ts; var p=Math.min(1,(ts-t0)/dur); p=1-Math.pow(1-p,3);
+      el.textContent=Math.round(target*p); if(p<1) requestAnimationFrame(step); }
+    requestAnimationFrame(step);
+  }
+
+  // confetti
+  function confetti(n){
+    if(REDUCED) return;
+    var em=['✨','⭐','🔥','🎉'];
+    for(var i=0;i<n;i++){
+      (function(){
+        var e=document.createElement('div'); e.className='pop'; e.textContent=pick(em);
+        e.style.left=(20+rnd(60))+'%'; e.style.top=(35+rnd(25))+'%';
+        e.style.animationDelay=(rnd(200)/1000)+'s';
+        document.body.appendChild(e);
+        setTimeout(function(){ e.remove(); }, 1200);
+      })();
+    }
+  }
+  var toTid;
+  function toast(msg, ms){ var t=$('toast'); t.textContent=msg; t.classList.add('on'); clearTimeout(toTid); toTid=setTimeout(function(){ t.classList.remove('on'); }, ms||1200); }
+
+  // ---------- feedback sheet element ----------
+  var fb=document.createElement('div'); fb.id='fb'; fb.className='fb';
+  fb.innerHTML='<div class="h"></div><div class="ans"></div><div class="en"></div><button class="next">Continua →</button>';
+  document.body.appendChild(fb);
+  fb.querySelector('.next').addEventListener('click', function(){ closeFb(); qi++; nextQ(); });
+
+  // ---------- wire up ----------
+  document.querySelectorAll('.mode').forEach(function(b){
+    b.addEventListener('click', function(){ startRun(b.dataset.mode); });
+  });
+  $('checkBtn').addEventListener('click', check);
+  $('quitBtn').addEventListener('click', function(){ if(confirm('Quit this round?')){ closeFb(); show('home'); refreshBests(); } });
+  $('sndBtn').addEventListener('click', function(){ soundOn=!soundOn; $('sndBtn').textContent=soundOn?'🔊':'🔇'; });
+  $('againBtn').addEventListener('click', function(){ startRun(lastMode); });
+  $('homeBtn').addEventListener('click', function(){ show('home'); refreshBests(); });
+
+  function refreshBests(){
+    $('bestScore').textContent=+(localStorage.getItem('rr-best-score')||0);
+    $('bestStreak').textContent=+(localStorage.getItem('rr-best-streak')||0);
+  }
+  refreshBests();
+
+  // service worker for offline
+  if('serviceWorker' in navigator){ navigator.serviceWorker.register('sw.js').catch(function(){}); }
+})();
+</script>
+</body>
+</html>
